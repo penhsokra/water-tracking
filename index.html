@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Water Tracking — a simple daily water reminder and tracker.">
+  <meta name="theme-color" content="#269EDB">
+  <title>Water Tracking – Daily Water Reminder</title>
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="assets/manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="brand">
+        <img class="brand-logo" src="assets/icons/icon.svg" alt="" width="32" height="32">
+        <h1>Water Tracking</h1>
+      </div>
+      <div class="header-actions">
+        <time id="today-date" class="today-date"></time>
+        <a id="nav-settings" class="icon-btn header-btn" href="#settings" aria-label="Settings" title="Settings">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#settings"></use></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <noscript>
+      <p class="notice notice-error">Water Tracking needs JavaScript to run. Please enable it and reload the page.</p>
+    </noscript>
+
+    <div class="notices">
+    <div id="fatal-error" class="notice notice-error" role="alert" hidden>
+      <strong>Something went wrong while starting Water Tracking.</strong>
+      <span data-error-detail></span>
+      Make sure you opened the app through a local web server (see README), then reload.
+    </div>
+
+    <p id="storage-warning" class="notice notice-warn" role="alert" hidden>
+      Your browser is blocking LocalStorage (for example in some private modes), so your data will not be saved after you close this page.
+    </p>
+
+    <!-- In-page reminder (always shown when a reminder fires, even if notifications are off) -->
+    <section id="reminder-banner" class="reminder-banner" role="alert" aria-labelledby="reminder-banner-title" hidden>
+      <svg class="icon reminder-banner-icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#bell"></use></svg>
+      <div class="reminder-banner-text">
+        <h2 id="reminder-banner-title">Time to drink water</h2>
+        <p id="reminder-banner-body"></p>
+      </div>
+      <div class="reminder-banner-actions">
+        <button id="reminder-banner-action" type="button" class="btn btn-primary">Mark as done</button>
+        <button id="reminder-banner-dismiss" type="button" class="btn btn-ghost">Later</button>
+      </div>
+    </section>
+    </div>
+
+    <!-- ============ Home view ============ -->
+    <div id="view-home" class="layout layout-home" data-view="home">
+
+    <!-- 1. Daily progress -->
+    <section id="progress-card" class="card card-progress area-progress" aria-labelledby="progress-heading">
+      <h2 id="progress-heading" class="visually-hidden">Today's progress</h2>
+      <div id="progress-ring" class="progress-ring" role="progressbar" aria-label="Daily water goal progress"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#5BC0F0"/>
+              <stop offset="100%" stop-color="#1E88C8"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="100" cy="100" r="86"/>
+          <circle id="progress-ring-value" class="ring-value" cx="100" cy="100" r="86"/>
+        </svg>
+        <div class="ring-center">
+          <span id="progress-percent" class="ring-percent">0%</span>
+          <span class="ring-label">completed</span>
+        </div>
+      </div>
+
+      <div class="progress-details">
+        <p class="progress-amount">
+          <span id="progress-total" class="progress-total">0 ml</span>
+          <span class="progress-sep">/</span>
+          <span id="progress-goal" class="progress-goal">1,500 ml</span>
+        </p>
+        <p id="progress-status" class="progress-status">1,500 ml to go</p>
+        <dl class="stat-row">
+          <div class="stat"><dt>Remaining</dt><dd id="progress-remaining">1,500 ml</dd></div>
+          <div class="stat"><dt>Drinks today</dt><dd id="progress-drinks">0</dd></div>
+        </dl>
+        <a id="home-reminder-status" class="home-reminder-link" href="#settings">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#bell"></use></svg>
+          <span id="home-reminder-text">Reminders off</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 2. Quick add -->
+    <section class="card area-quick" aria-labelledby="quick-heading">
+      <h2 id="quick-heading" class="card-title">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#glass"></use></svg>
+        Quick add
+      </h2>
+      <div class="quick-actions">
+        <button type="button" class="quick-btn" data-quick-amount="250" aria-label="Add 250 millilitres">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#glass"></use></svg>
+          <span class="quick-amount">+250 ml</span>
+          <span class="quick-sub">1 glass</span>
+        </button>
+        <button type="button" class="quick-btn" data-quick-amount="500" aria-label="Add 500 millilitres">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#bottle"></use></svg>
+          <span class="quick-amount">+500 ml</span>
+          <span class="quick-sub">1 bottle</span>
+        </button>
+        <button id="custom-add-btn" type="button" class="quick-btn quick-btn-alt" data-custom-add aria-haspopup="dialog">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#add"></use></svg>
+          <span class="quick-amount">Custom</span>
+          <span class="quick-sub">any amount</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2b. Floating add button (phones only; replaces the Quick add card there) -->
+    <div id="fab" class="fab">
+      <div id="fab-menu" class="fab-menu" role="group" aria-label="Add a drink" hidden>
+        <button type="button" class="fab-action" data-quick-amount="250" aria-label="Add 250 millilitres">
+          <span class="fab-label">1 glass</span>
+          <span class="fab-mini">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#glass"></use></svg>
+            +250
+          </span>
+        </button>
+        <button type="button" class="fab-action" data-quick-amount="500" aria-label="Add 500 millilitres">
+          <span class="fab-label">1 bottle</span>
+          <span class="fab-mini">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#bottle"></use></svg>
+            +500
+          </span>
+        </button>
+        <button type="button" class="fab-action" data-custom-add aria-haspopup="dialog" aria-label="Add a custom amount">
+          <span class="fab-label">Custom amount</span>
+          <span class="fab-mini fab-mini-alt">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#edit"></use></svg>
+          </span>
+        </button>
+      </div>
+      <button id="fab-toggle" type="button" class="fab-main" aria-expanded="false" aria-controls="fab-menu" aria-label="Add a drink">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#add"></use></svg>
+      </button>
+    </div>
+    <div id="fab-backdrop" class="fab-backdrop" hidden></div>
+
+    <!-- 3. Tabs: Today's schedule | History -->
+    <div class="card tabs-card area-tabs">
+      <div class="tablist" role="tablist" aria-label="Schedule and history">
+        <button id="tab-schedule" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-schedule">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#clock"></use></svg>
+          <span>Today's schedule</span>
+          <span id="tab-schedule-count" class="tab-count"></span>
+        </button>
+        <button id="tab-history" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-history" tabindex="-1">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#history"></use></svg>
+          <span>History</span>
+        </button>
+      </div>
+
+      <!-- Today's schedule -->
+      <section id="panel-schedule" class="tab-panel" role="tabpanel" aria-labelledby="tab-schedule" tabindex="0">
+        <div class="panel-head">
+          <span id="schedule-summary" class="card-meta" aria-live="polite"></span>
+          <span class="card-meta">Planned: <strong id="schedule-total">0 ml</strong></span>
+        </div>
+        <div class="mini-progress" aria-hidden="true"><span id="schedule-progress-bar"></span></div>
+
+        <ul id="schedule-list" class="schedule-list" aria-label="Drinking schedule checklist"></ul>
+        <p id="schedule-empty" class="empty" hidden>No drinks scheduled. Add one below.</p>
+        <div id="schedule-form-slot"></div>
+
+        <p id="schedule-auto-note" class="mode-hint schedule-auto-note" hidden>
+          <span id="schedule-auto-text"></span>
+          <a href="#settings">Change in Settings</a>
+        </p>
+
+        <div id="schedule-edit-actions" class="schedule-footer">
+          <button id="schedule-add-btn" type="button" class="btn btn-secondary">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#add"></use></svg>
+            Add drink
+          </button>
+          <button id="schedule-reset-btn" type="button" class="link-btn">Restore default schedule</button>
+        </div>
+      </section>
+
+      <!-- History -->
+      <section id="panel-history" class="tab-panel" role="tabpanel" aria-labelledby="tab-history" tabindex="0" hidden>
+        <p id="history-stats" class="hint"></p>
+
+        <h3 class="sub-title">Today's drinks</h3>
+        <ul id="today-log" class="log-list" aria-label="Drinks recorded today"></ul>
+        <p id="today-log-empty" class="empty">No drinks recorded yet today.</p>
+
+        <h3 class="sub-title">Previous days</h3>
+        <ul id="history-list" class="history-list"></ul>
+        <p id="history-empty" class="empty">Your previous days will appear here.</p>
+        <button id="history-more-btn" type="button" class="btn btn-ghost btn-small" hidden>Show more days</button>
+      </section>
+    </div>
+    </div>
+
+    <!-- ============ Settings view ============ -->
+    <div id="view-settings" class="layout layout-settings" data-view="settings" hidden>
+      <div class="settings-head area-head">
+        <a href="#" class="btn btn-ghost btn-small">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#arrow-back"></use></svg>
+          Back
+        </a>
+        <h2 id="settings-heading" tabindex="-1">Settings</h2>
+      </div>
+
+    <!-- Reminder settings -->
+    <section class="card area-reminders" aria-labelledby="reminders-heading">
+      <div class="card-head">
+        <h2 id="reminders-heading" class="card-title">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#bell"></use></svg>
+          Schedule &amp; reminders
+        </h2>
+        <span id="rem-saved" class="saved-flag" role="status" hidden>Saved</span>
+      </div>
+
+      <form id="reminder-form" class="reminder-form" novalidate>
+        <div class="schedule-mode">
+          <fieldset class="segmented">
+            <legend>Drinking schedule</legend>
+            <label><input type="radio" name="rem-mode" value="schedule" checked><span>My schedule</span></label>
+            <label><input type="radio" name="rem-mode" value="interval"><span>Every interval</span></label>
+          </fieldset>
+          <p id="rem-mode-hint" class="mode-hint"></p>
+
+          <div id="rem-interval-fields" class="field-row" hidden>
+            <div class="field">
+              <label for="rem-start">Start time</label>
+              <input id="rem-start" type="time" required>
+            </div>
+            <div class="field">
+              <label for="rem-end">End time</label>
+              <input id="rem-end" type="time" required>
+            </div>
+            <div class="field">
+              <label for="rem-interval">Interval</label>
+              <select id="rem-interval"></select>
+            </div>
+          </div>
+          <p id="rem-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <label class="switch-row" for="rem-enabled">
+          <span>
+            <span class="switch-label">Enable reminders</span>
+            <span id="rem-next" class="switch-hint"></span>
+          </span>
+          <input id="rem-enabled" type="checkbox" role="switch" class="switch">
+        </label>
+
+        <p class="mode-hint telegram-only">
+          Reminders arrive as <strong>Telegram messages</strong> from the bot, even when this app is closed.
+          Tap <strong>✓ Done</strong> in the message to record the drink.
+        </p>
+
+        <div class="reminder-options browser-only">
+          <label class="switch-row" for="rem-sound">
+            <span class="switch-label">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#volume"></use></svg>
+              Sound alert
+            </span>
+            <input id="rem-sound" type="checkbox" role="switch" class="switch">
+          </label>
+
+          <label class="switch-row" for="rem-notify">
+            <span class="switch-label">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#bell"></use></svg>
+              Browser notifications
+            </span>
+            <input id="rem-notify" type="checkbox" role="switch" class="switch">
+          </label>
+
+          <div class="permission-row">
+            <span>Notification permission:</span>
+            <span id="notify-status" class="status-chip" aria-live="polite"></span>
+            <button id="notify-request-btn" type="button" class="btn btn-small btn-secondary" hidden>Allow notifications</button>
+          </div>
+          <p id="notify-help" class="hint" hidden></p>
+        </div>
+
+        <div class="test-row browser-only">
+          <button id="rem-test-sound" type="button" class="btn btn-ghost btn-small">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#volume"></use></svg>
+            Test sound
+          </button>
+          <button id="rem-test-notify" type="button" class="btn btn-ghost btn-small">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#bell"></use></svg>
+            Test notification
+          </button>
+        </div>
+      </form>
+
+      <details class="limitations browser-only">
+        <summary>How reminders work (important)</summary>
+        <ul>
+          <li>Reminders only work <strong>while this page is open</strong> in a browser tab. Keep it open (it can be in the background).</li>
+          <li>If the browser is closed, or the computer/phone sleeps, <strong>no reminders are sent</strong>. Browsers may also delay timers in background tabs.</li>
+          <li>This app does not use push servers, so it cannot wake your device.</li>
+          <li>Sound can only play after you have tapped or clicked the page at least once.</li>
+          <li>Missed reminders are not replayed later; each reminder is sent at most once.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- Daily goal -->
+    <section class="card area-goal" aria-labelledby="goal-heading">
+      <h2 id="goal-heading" class="card-title">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons/icons.svg#target"></use></svg>
+        Daily goal
+      </h2>
+      <p class="hint">Current goal: <strong id="goal-current">1,500 ml</strong></p>
+      <form id="goal-form" class="goal-form" novalidate>
+        <div class="field">
+          <label for="goal-input">Daily target (ml)</label>
+          <div class="input-group">
+            <input id="goal-input" type="number" inputmode="numeric" step="50" required aria-describedby="goal-error">
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </div>
+        <p id="goal-error" class="field-error" role="alert" hidden></p>
+        <button id="goal-reset-btn" type="button" class="link-btn">Reset to 1,500 ml</button>
+      </form>
+    </section>
+
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <p>Your data is stored only in this browser (LocalStorage). Stay hydrated!</p>
+  </footer>
+
+  <!-- Custom amount dialog -->
+  <dialog id="custom-dialog" class="dialog" aria-labelledby="custom-title">
+    <form id="custom-form" novalidate>
+      <h2 id="custom-title">Add custom amount</h2>
+      <div class="field">
+        <label for="custom-amount">Amount (ml)</label>
+        <input id="custom-amount" type="number" inputmode="numeric" min="1" max="3000" step="1" required
+               placeholder="e.g. 330" aria-describedby="custom-error">
+      </div>
+      <div class="chips" role="group" aria-label="Common amounts">
+        <button type="button" class="chip" data-preset="100">100 ml</button>
+        <button type="button" class="chip" data-preset="150">150 ml</button>
+        <button type="button" class="chip" data-preset="330">330 ml</button>
+        <button type="button" class="chip" data-preset="750">750 ml</button>
+        <button type="button" class="chip" data-preset="1000">1,000 ml</button>
+      </div>
+      <p id="custom-error" class="field-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="custom-cancel" type="button" class="btn btn-ghost">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add water</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+</body>
+</html>

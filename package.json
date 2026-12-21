@@ -1,0 +1,18 @@
+{
+  "name": "my-water",
+  "version": "1.2.0",
+  "description": "Water Tracking – daily water reminder & tracker (web app + Telegram Mini App bot)",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "build": "node scripts/build-static.mjs",
+    "telegram:setup": "node --env-file-if-exists=.env scripts/telegram-setup.mjs",
+    "dev:web": "node tests/serve.mjs . 5173",
+    "test": "node --test tests/app.test.mjs tests/server.test.mjs",
+    "test:e2e": "node tests/e2e.mjs"
+  }
+}
