@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <!-- Water Tracking app icon (same artwork as the bot profile picture, rounded corners). -->
+  <defs>
+    <radialGradient id="bg" cx="0.3" cy="0.22" r="0.95">
+      <stop offset="0" stop-color="#5CC4F2"/>
+      <stop offset="0.55" stop-color="#269EDB"/>
+      <stop offset="1" stop-color="#156C9E"/>
+    </radialGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4FB8EC"/>
+      <stop offset="1" stop-color="#1E86C6"/>
+    </linearGradient>
+    <clipPath id="drop">
+      <path d="M320 150C254 210 212 268 212 335c0 66 48 115 108 115s108-49 108-115c0-67-42-125-108-185z"/>
+    </clipPath>
+  </defs>
+
+  <rect width="640" height="640" rx="144" fill="url(#bg)"/>
+
+  <!-- soft light bubbles -->
+  <circle cx="150" cy="160" r="26" fill="#fff" opacity=".10"/>
+  <circle cx="500" cy="470" r="38" fill="#fff" opacity=".08"/>
+  <circle cx="512" cy="176" r="12" fill="#fff" opacity=".14"/>
+
+  <!-- progress ring: track + 75% arc, like the app's daily progress -->
+  <circle cx="320" cy="320" r="205" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="26"/>
+  <circle cx="320" cy="320" r="205" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round"
+          stroke-dasharray="966 1288" transform="rotate(-90 320 320)"/>
+
+  <!-- drop: white body, water filling the lower part with a wave -->
+  <g transform="translate(320 322) scale(1.08) translate(-320 -300)">
+    <path d="M320 150C254 210 212 268 212 335c0 66 48 115 108 115s108-49 108-115c0-67-42-125-108-185z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>
+    <g clip-path="url(#drop)">
+      <path d="M190 318c22-14 44-14 66 0s44 14 66 0 44-14 66 0 44 14 66 0V470H190z" fill="url(#water)"/>
+      <path d="M190 318c22-14 44-14 66 0s44 14 66 0 44-14 66 0 44 14 66 0" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5"/>
+    </g>
+    <path d="M320 150C254 210 212 268 212 335c0 66 48 115 108 115s108-49 108-115c0-67-42-125-108-185z" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>
+    <!-- highlight -->
+    <path d="M262 352c0 30 19 52 45 58 6 1 7 10-1 10-38 1-66-28-66-66 0-11 22-12 22-2z" fill="#fff" opacity=".55"/>
+  </g>
+</svg>

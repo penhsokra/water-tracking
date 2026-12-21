@@ -1,0 +1,187 @@
+/* ==========================================================================
+   Water Tracking — responsive layout.
+   Base (style.css) is a single mobile column in reading order:
+   progress → quick add → schedule → reminders → goal → history.
+   ========================================================================== */
+
+.schedule-item { position: relative; }
+
+/* ---------- Very small phones ---------- */
+@media (max-width: 380px) {
+  .tab { font-size: 0.875rem; padding: 0 8px; }
+  .tab .icon { display: none; }
+  .layout { padding: 12px; gap: 12px; }
+  .notices { padding: 12px 12px 0; }
+  .card { padding: 16px; }
+  .quick-btn { min-height: 86px; }
+  .quick-amount { font-size: 1rem; }
+  .schedule-actions .icon-btn { width: 36px; height: 36px; }
+  .schedule-check { gap: 10px; padding-left: 10px; }
+  .log-item { grid-template-columns: 64px 1fr auto auto; }
+  .today-date { font-size: 0.75rem; }
+}
+
+/* ---------- Phones: short date in the header ---------- */
+@media (max-width: 520px) {
+  .date-long { display: none; }
+  .date-short { display: inline; }
+}
+
+/* ---------- Large phones / small tablets ---------- */
+@media (min-width: 600px) {
+  .layout { padding: 20px; gap: 20px; }
+  .notices { padding: 20px 20px 0; }
+  .card { padding: 24px; }
+
+  .card-progress {
+    flex-direction: row;
+    justify-content: center;
+    gap: 32px;
+    text-align: left;
+  }
+  .progress-ring { width: 200px; flex-shrink: 0; }
+  .progress-details { max-width: 320px; }
+  .progress-amount { font-size: 1.625rem; }
+  .progress-amount .progress-sep { margin: 0 2px; }
+
+  .editor-grid { grid-template-columns: 140px 140px 1fr; }
+  .field-wide { grid-column: auto; }
+
+  .field-row { grid-template-columns: 1fr 1fr 1fr; }
+  #rem-interval-fields > .field:last-child { grid-column: auto; }
+
+  .history-facts { grid-template-columns: repeat(4, 1fr); }
+  .history-day summary {
+    grid-template-columns: 130px 1fr auto auto;
+    grid-template-areas: "date bar amount badge";
+  }
+}
+
+/* ---------- Desktop: two columns ---------- */
+@media (min-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    padding: 28px 24px;
+    gap: 24px;
+  }
+  /* Row 1: progress | quick add (equal height). Row 2: tabs, full width. */
+  .layout-home {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-areas:
+      "progress quick"
+      "tabs     tabs";
+  }
+  .layout-home .area-progress,
+  .layout-home .area-quick { align-self: stretch; }
+  .layout-home .area-quick { display: flex; flex-direction: column; }
+  .layout-home .quick-actions { flex: 1; }
+  .layout-home .tablist { max-width: 480px; }
+  .layout-home .schedule-list { display: grid; grid-template-columns: 1fr 1fr; }
+  .layout-home .schedule-item.is-editing { grid-column: 1 / -1; }
+  .layout-settings {
+    grid-template-areas:
+      "head      head"
+      "reminders goal";
+  }
+  .notices { padding: 28px 24px 0; }
+  .area-head { grid-area: head; }
+  .area-progress { grid-area: progress; }
+  .area-quick { grid-area: quick; }
+  .area-tabs { grid-area: tabs; }
+  .area-reminders { grid-area: reminders; }
+  .area-goal { grid-area: goal; }
+
+  .card-progress { padding: 28px; gap: 24px; }
+  .card-progress .progress-ring { width: 180px; }
+  .progress-amount { font-size: 1.375rem; white-space: nowrap; }
+  .quick-btn { min-height: 104px; }
+  .app-header-inner { padding: 14px 24px; }
+  .brand h1 { font-size: 1.375rem; }
+  .today-date { font-size: 0.9375rem; }
+}
+
+/* Hover effects only where a real pointer exists (avoids sticky hover on touch). */
+@media (hover: none) {
+  .quick-btn:hover { background: var(--color-primary); }
+  .quick-btn-alt:hover { background: #fff; }
+}
+
+/* ---------- Floating add button (phones only) ----------
+   Under 600px the Quick add card is replaced by a round button fixed at the
+   bottom right. Tapping it opens +250 / +500 / Custom above it. */
+.fab, .fab-backdrop { display: none; }
+
+@media (max-width: 599px) {
+  .layout-home .area-quick { display: none; }
+  .layout-home { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+
+  .fab {
+    position: fixed; z-index: 40;
+    right: calc(16px + env(safe-area-inset-right));
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; align-items: flex-end; gap: 14px;
+  }
+  .fab.is-open { z-index: 61; } /* open menu sits above toasts (50) and its backdrop (60) */
+  .fab-backdrop:not([hidden]) {
+    display: block;
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(16, 42, 61, 0.28);
+    animation: fab-fade 0.15s ease;
+  }
+
+  .fab-main {
+    display: grid; place-items: center;
+    width: 62px; height: 62px;
+    border: 0; border-radius: 50%;
+    background: var(--color-primary); color: #fff;
+    box-shadow: 0 8px 20px rgba(38, 158, 219, 0.45);
+    transition: transform 0.2s var(--ease), background-color 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fab-main .icon { width: 30px; height: 30px; transition: transform 0.2s var(--ease); }
+  .fab-main:active { transform: scale(0.93); }
+  .fab.is-open .fab-main { background: var(--color-primary-dark); }
+  .fab.is-open .fab-main .icon { transform: rotate(45deg); }
+
+  .fab-menu { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; padding-right: 4px; }
+  .fab-menu[hidden] { display: none; }
+  .fab-action {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0; border: 0; background: none;
+    -webkit-tap-highlight-color: transparent;
+    animation: fab-in 0.18s var(--ease) both;
+  }
+  .fab-action:nth-child(2) { animation-delay: 0.03s; }
+  .fab-action:nth-child(1) { animation-delay: 0.06s; }
+  .fab-label {
+    padding: 6px 10px;
+    border-radius: var(--radius-sm, 8px);
+    background: #fff; color: var(--color-text);
+    font-size: 0.875rem; font-weight: 600;
+    box-shadow: 0 4px 12px rgba(16, 42, 61, 0.16);
+  }
+  .fab-mini {
+    display: flex; align-items: center; justify-content: center; gap: 2px;
+    min-width: 54px; height: 54px; padding: 0 10px;
+    border-radius: 27px;
+    background: var(--color-primary); color: #fff;
+    font-weight: 750; font-size: 0.9375rem;
+    box-shadow: 0 6px 14px rgba(38, 158, 219, 0.35);
+  }
+  .fab-mini .icon { width: 20px; height: 20px; }
+  .fab-mini-alt { background: #fff; color: var(--color-primary-dark); border: 2px solid var(--color-primary-soft); }
+  .fab-action:active .fab-mini { transform: scale(0.94); }
+  .fab-action:focus-visible { outline: none; }
+  .fab-action:focus-visible .fab-mini, .fab-main:focus-visible { outline: 3px solid var(--color-focus, #0b6fa4); outline-offset: 3px; }
+
+  /* Keep toasts above the floating button. */
+  .toast-region { bottom: calc(92px + env(safe-area-inset-bottom)); }
+}
+
+@keyframes fab-in { from { opacity: 0; transform: translateY(10px) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes fab-fade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fab-action, .fab-backdrop, .fab-main, .fab-main .icon { animation: none; transition: none; }
+}

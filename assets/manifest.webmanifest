@@ -1,0 +1,15 @@
+{
+  "name": "Water Tracking – Daily Water Reminder",
+  "short_name": "Water Tracking",
+  "description": "A simple daily water reminder and tracker.",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#F2F9FD",
+  "theme_color": "#269EDB",
+  "icons": [
+    { "src": "icons/icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" },
+    { "src": "icons/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any maskable" }
+  ]
+}
