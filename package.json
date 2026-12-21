@@ -13,6 +13,7 @@
     "telegram:setup": "node --env-file-if-exists=.env scripts/telegram-setup.mjs",
     "dev:web": "node tests/serve.mjs . 5173",
     "test": "node --test tests/app.test.mjs tests/server.test.mjs",
-    "test:e2e": "node tests/e2e.mjs"
+    "test:e2e": "node tests/e2e.mjs",
+    "cron:setup": "node --env-file-if-exists=.env scripts/cron-job-setup.mjs"
   }
 }
